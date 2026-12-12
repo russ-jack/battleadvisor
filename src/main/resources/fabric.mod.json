@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "battleadvisor",
+  "version": "${version}",
+  "name": "Battle Advisor",
+  "description": "Asistente táctico client-side para Cobblemon: daño estimado, velocidad, prioridad, objetos, campo y cambios recomendados. Optimizado para DiosesMon y compatible con Mega Showdown.",
+  "authors": [
+    "JackKai"
+  ],
+  "license": "MIT",
+  "icon": "assets/battleadvisor/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.jackkai.battleadvisor.BattleAdvisorClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "cobblemon": ">=1.6.0 <1.9.0"
+  }
+}

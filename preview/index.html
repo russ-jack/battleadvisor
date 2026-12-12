@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Battle Advisor · HUD preview</title>
+  <script>document.documentElement.classList.add('js-anim');</script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="stage" id="stage" aria-label="Minecraft battle screen with the Battle Advisor HUD">
+    <!-- ==================== Battle scene ==================== -->
+    <section class="arena" aria-hidden="true">
+      <div class="sky"></div>
+      <div class="sun"></div>
+      <div class="cloud cloud-a"></div>
+      <div class="cloud cloud-b"></div>
+      <div class="cloud cloud-c"></div>
+
+      <svg class="mountains" viewBox="0 0 640 210" preserveAspectRatio="none">
+        <path d="M0 155 L62 96 L112 138 L170 82 L238 150 L296 112 L352 158 L420 92 L488 148 L548 106 L604 150 L640 122 L640 210 L0 210 Z" fill="#141d2c"/>
+        <path d="M0 172 L78 124 L138 164 L206 118 L268 170 L342 132 L410 176 L482 126 L548 166 L612 136 L640 154 L640 210 L0 210 Z" fill="#0d1420"/>
+      </svg>
+
+      <div class="terrain"></div>
+
+      <div class="platform platform-enemy"></div>
+      <div class="platform platform-player"></div>
+
+      <!-- Toxapex: stylised silhouette -->
+      <svg class="mon mon-toxapex" viewBox="0 0 150 150">
+        <g class="float-slow">
+          <g stroke="#0a0f1c" stroke-width="3" stroke-linejoin="round">
+            <path d="M30 84 Q22 104 16 124 Q24 132 34 128 Q40 108 44 92 Z" fill="#2d4f9e"/>
+            <path d="M48 90 Q42 116 38 136 Q48 142 56 136 Q58 114 60 96 Z" fill="#355bab"/>
+            <path d="M72 92 Q70 120 68 140 Q78 146 86 140 Q82 118 82 94 Z" fill="#2d4f9e"/>
+            <path d="M94 90 Q98 116 102 136 Q112 142 120 136 Q112 114 106 94 Z" fill="#355bab"/>
+            <path d="M112 84 Q122 104 128 124 Q120 132 110 128 Q104 108 100 92 Z" fill="#2d4f9e"/>
+            <path d="M20 68 Q30 18 75 18 Q120 18 130 68 Q132 92 75 100 Q18 92 20 68 Z" fill="#27468f"/>
+            <path d="M33 62 Q44 32 75 32 Q106 32 117 62 Q104 78 75 80 Q46 78 33 62 Z" fill="#3156a8"/>
+            <path d="M50 64 Q56 54 64 64 Q58 72 50 64 Z" fill="#ffd966"/>
+            <path d="M86 64 Q94 54 100 64 Q94 72 86 64 Z" fill="#ffd966"/>
+            <path d="M50 64 Q55 59 60 64 Q55 68 50 64 Z" fill="#101827" stroke="none"/>
+            <path d="M90 64 Q95 59 100 64 Q95 68 90 64 Z" fill="#101827" stroke="none"/>
+            <path d="M62 82 Q75 90 88 82 Q75 86 62 82 Z" fill="#101827" stroke="none"/>
+            <path d="M30 46 L18 36 L28 34 L38 42 Z" fill="#9f7aea"/>
+            <path d="M120 46 L132 36 L122 34 L112 42 Z" fill="#9f7aea"/>
+            <circle cx="75" cy="18" r="6" fill="#f472b6"/>
+          </g>
+          <g class="tox-tips" fill="#f472b6" stroke="none">
+            <circle cx="17" cy="125" r="4"/>
+            <circle cx="39" cy="137" r="4"/>
+            <circle cx="69" cy="141" r="4"/>
+            <circle cx="103" cy="137" r="4"/>
+            <circle cx="127" cy="125" r="4"/>
+          </g>
+        </g>
+      </svg>
+
+      <!-- Garchomp: stylised silhouette, seen from behind -->
+      <svg class="mon mon-garchomp" viewBox="0 0 240 190">
+        <g class="float-fast">
+          <g stroke="#080d18" stroke-width="3" stroke-linejoin="round">
+            <!-- Tail -->
+            <path d="M162 108 Q202 96 216 66 Q228 84 218 104 Q206 124 178 126 Z" fill="#2a58a2"/>
+            <path d="M212 68 L232 54 L226 78 L238 88 L214 92 Z" fill="#1d4382"/>
+
+            <!-- Feet -->
+            <path d="M84 148 Q74 168 82 176 L98 174 L102 152 Z" fill="#1f427e"/>
+            <path d="M132 148 Q130 170 142 176 L158 170 L150 150 Z" fill="#1f427e"/>
+
+            <!-- Arms -->
+            <path d="M72 92 Q54 102 56 120 L74 122 L84 100 Z" fill="#26508f"/>
+            <path d="M154 92 Q172 102 170 118 L152 120 L142 100 Z" fill="#26508f"/>
+            <path d="M56 118 L44 124 L58 128 Z" fill="#d9c07a" stroke="none"/>
+            <path d="M170 118 L182 124 L168 128 Z" fill="#d9c07a" stroke="none"/>
+
+            <!-- Body -->
+            <ellipse cx="113" cy="112" rx="52" ry="44" fill="#2d5da8"/>
+            <path d="M82 106 Q94 96 113 96 Q132 96 144 106 Q150 132 128 146 Q108 154 90 142 Q78 126 82 106 Z" fill="#d9c07a" stroke="none"/>
+            <path d="M96 108 L112 118 L128 108 M96 126 L112 136 L128 126" stroke="#b89a52" stroke-width="2" fill="none" opacity="0.55"/>
+
+            <!-- Shoulder crests -->
+            <path d="M74 86 Q60 70 66 54 Q82 58 92 74 Z" fill="#2d5da8"/>
+            <path d="M152 86 Q166 70 160 54 Q144 58 134 74 Z" fill="#2d5da8"/>
+
+            <!-- Head, seen from behind -->
+            <path d="M88 62 Q92 34 113 30 Q134 34 138 62 Q128 74 113 74 Q98 74 88 62 Z" fill="#3569bb"/>
+            <path d="M96 38 Q113 20 130 38 Q122 48 113 48 Q104 48 96 38 Z" fill="#2d5da8"/>
+
+            <!-- Dorsal fin -->
+            <path d="M104 30 L113 2 L122 30 Z" fill="#1d3f7c"/>
+
+            <!-- Head spikes -->
+            <path d="M88 52 L74 40 L82 60 Z" fill="#e05a5a"/>
+            <path d="M138 52 L152 40 L144 60 Z" fill="#e05a5a"/>
+          </g>
+          <g fill="#f4d35e" stroke="none">
+            <path d="M84 60 L78 56 L84 52 L90 56 Z"/>
+            <path d="M142 60 L148 56 L142 52 L136 56 Z"/>
+          </g>
+        </g>
+      </svg>
+
+      <div class="battle-vignette"></div>
+      <div class="spark spark-a"></div>
+      <div class="spark spark-b"></div>
+      <div class="spark spark-c"></div>
+    </section>
+
+    <!-- ==================== Left party rail ==================== -->
+    <aside class="party-rail" aria-label="Equipo">
+      <span class="rail-label">EQUIPO</span>
+      <div class="party-slot active" style="--slot:#4f8fe8;--hp:100%"><span>G</span><i></i></div>
+      <div class="party-slot" style="--slot:#f4a259;--hp:82%"><span>R</span><i></i></div>
+      <div class="party-slot" style="--slot:#8b9dc3;--hp:100%"><span>C</span><i></i></div>
+      <div class="party-slot" style="--slot:#c85a3a;--hp:64%"><span>H</span><i></i></div>
+      <div class="party-slot" style="--slot:#b06ad6;--hp:91%"><span>F</span><i></i></div>
+      <div class="party-slot" style="--slot:#7dcf8a;--hp:100%"><span>K</span><i></i></div>
+      <span class="rail-count">6 / 6</span>
+    </aside>
+
+    <!-- ==================== Right opponent card ==================== -->
+    <aside class="enemy-card" aria-label="Rival">
+      <div class="enemy-head">
+        <strong>Toxapex</strong>
+        <span>Nv. 100</span>
+      </div>
+      <div class="type-row">
+        <span class="type-pill poison">VENENO</span>
+        <span class="type-pill water">AGUA</span>
+      </div>
+      <div class="hp-track"><i class="hp-fill"></i></div>
+      <div class="hp-numbers"><span>PS</span><span>304 / 304</span></div>
+    </aside>
+
+    <aside class="score-card" aria-label="Estado del combate">
+      <div class="score-row"><span>TURNO</span><strong>4</strong></div>
+      <div class="score-row"><span>CLIMA</span><strong>DESPEJADO</strong></div>
+      <div class="score-row"><span>EQUIPO</span><strong>6 · 5</strong></div>
+    </aside>
+
+    <!-- ==================== Bottom move box ==================== -->
+    <section class="command-box" aria-label="Caja de movimientos">
+      <div class="command-label">MOVIMIENTOS</div>
+      <div class="move-grid">
+        <div class="move-option recommended">
+          <span class="move-name">Terremoto</span>
+          <span class="type-pill ground">TIERRA</span>
+          <em>16 / 16</em>
+        </div>
+        <div class="move-option">
+          <span class="move-name">Garra Dragón</span>
+          <span class="type-pill dragon">DRAGÓN</span>
+          <em>24 / 24</em>
+        </div>
+        <div class="move-option">
+          <span class="move-name">Roca Afilada</span>
+          <span class="type-pill rock">ROCA</span>
+          <em>8 / 8</em>
+        </div>
+        <div class="move-option">
+          <span class="move-name">Danza Espada</span>
+          <span class="type-pill status">ESTADO</span>
+          <em>32 / 32</em>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="control-line"><kbd>H</kbd><span>Battle Advisor</span></div>
+        <div class="control-line"><kbd>1-4</kbd><span>Elegir movimiento</span></div>
+        <div class="control-line"><kbd>Esc</kbd><span>Huir</span></div>
+      </div>
+    </section>
+
+    <!-- ==================== HUD ==================== -->
+    <div class="advisor-anchor">
+      <section class="advisor-panel" id="advisor" aria-label="Battle Advisor HUD">
+        <div class="hud-header"><span>BATTLE ADVISOR</span><span class="turn-badge"><i></i>T4</span></div>
+
+        <div class="rival-line">
+          <span class="label">RIVAL </span><strong>Toxapex</strong>
+          <span class="rival-level">Nv100</span>
+          <span class="rival-types">Veneno/Agua</span>
+        </div>
+
+        <div class="speed-line">
+          <span class="muted">Vel 333 vs 185</span>
+          <span class="speed-chip fast">[MÁS RÁPIDO]</span>
+          <span class="item-chip">Obj: Lodo Negro</span>
+        </div>
+
+        <div class="revealed-line">Hab: Regeneración (?) · Vistos: Recuperación · Escaldar</div>
+
+        <div class="divider divider-top"></div>
+        <div class="damage-head"><span>DAÑO ESTIMADO</span><span>100% PS</span></div>
+
+        <div class="move-list">
+          <div class="hud-row">
+            <span class="move">Terremoto</span>
+            <span class="pp">16/16</span>
+            <span class="eff good">2x</span>
+            <span class="dmg">59% - 69%</span>
+            <span class="tag good">2HKO</span>
+          </div>
+          <div class="hud-row">
+            <span class="move">Garra Dragón</span>
+            <span class="pp">24/24</span>
+            <span class="eff neutral">1x</span>
+            <span class="dmg">23% - 28%</span>
+            <span class="tag"></span>
+          </div>
+          <div class="hud-row">
+            <span class="move">Roca Afilada</span>
+            <span class="pp">8/8</span>
+            <span class="eff neutral">1x</span>
+            <span class="dmg">19% - 23%</span>
+            <span class="tag"></span>
+          </div>
+          <div class="hud-row">
+            <span class="move">Danza Espada</span>
+            <span class="pp">32/32</span>
+            <span class="eff status">ESTADO</span>
+            <span class="dmg empty">—</span>
+            <span class="tag"></span>
+          </div>
+        </div>
+
+        <div class="field-line">CAMPO: Rocas rival</div>
+        <div class="prediction-line">RIVAL PROBABLE: Escaldar ~18%-22%</div>
+        <div class="switch-line">CAMBIO RIVAL POSIBLE: Skarmory · 0x a Tierra</div>
+        <div class="divider divider-bottom"></div>
+        <div class="recommendation" id="recommendation">ACCIÓN SUGERIDA: ATACAR con Terremoto</div>
+        <div class="reason">Usa Terremoto: es súper eficaz y quita aproximadamente 64% de sus PS.</div>
+        <div class="action-option action-one recommended">&gt; ATACAR · Terremoto · 86 · es súper eficaz y quita ~64%</div>
+        <div class="action-option action-two">  CAMBIAR · Starmie · 68 · entra con 24% y no acelera el KO</div>
+        <div class="action-option action-three">  APOYO · Danza Espada · 54 · más fuerza si el rival no te debilita</div>
+        <div class="rec-underline"></div>
+      </section>
+    </div>
+
+  </main>
+
+  <script src="node_modules/motion/dist/motion.js"></script>
+  <script src="preview.js"></script>
+</body>
+</html>
