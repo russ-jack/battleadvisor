@@ -88,13 +88,15 @@ public final class TeamOptimizerScreen extends Screen {
             computeTeams();
         }
 
-        // Layout - CENTERED PANEL with proper padding
-        panelWidth = 620;
-        panelHeight = 420;
-
-        // Calculate centered position
+        // Layout - ADAPTIVE PANEL with proper padding
         int screenWidth = client.getWindow().getGuiScaledWidth();
         int screenHeight = client.getWindow().getGuiScaledHeight();
+
+        // Adapt panel size to screen (leave 20px margin on each side)
+        panelWidth = Math.min(620, screenWidth - 20);
+        panelHeight = Math.min(420, screenHeight - 20);
+
+        // Calculate centered position
         panelX = (screenWidth - panelWidth) / 2;
         panelY = (screenHeight - panelHeight) / 2;
 
@@ -143,37 +145,37 @@ public final class TeamOptimizerScreen extends Screen {
         ).bounds(panelX + 432, panelY + 54, 90, 18).build();
         addRenderableWidget(natureFilterButton);
 
-        // Bottom buttons - positioned INSIDE the centered panel
+        // Bottom buttons - positioned INSIDE the centered panel (NO EMOJIS - Minecraft font doesn't support them)
         int bottomY = panelY + panelHeight - 32;
         refreshButton = Button.builder(
-            Component.literal("🔄 Actualizar"),
+            Component.literal("Actualizar"),
             btn -> computeTeams()
         ).bounds(panelX + padding, bottomY, 85, 18).build();
         addRenderableWidget(refreshButton);
 
         // Import button
         Button importButton = Button.builder(
-            Component.literal("📥 Importar"),
+            Component.literal("Importar"),
             btn -> ImportTeamScreen.open(Minecraft.getInstance(), this)
         ).bounds(panelX + 106, bottomY, 75, 18).build();
         addRenderableWidget(importButton);
 
         // Stats button
         Button statsButton = Button.builder(
-            Component.literal("📊 Stats"),
+            Component.literal("Stats"),
             btn -> StatsScreen.open(Minecraft.getInstance(), this)
         ).bounds(panelX + 186, bottomY, 65, 18).build();
         addRenderableWidget(statsButton);
 
         // Breeding button
         Button breedingButton = Button.builder(
-            Component.literal("🥚 Crianza"),
+            Component.literal("Crianza"),
             btn -> BreedingScreen.open(Minecraft.getInstance(), this)
         ).bounds(panelX + 256, bottomY, 75, 18).build();
         addRenderableWidget(breedingButton);
 
         closeButton = Button.builder(
-            Component.literal("❌ Cerrar"),
+            Component.literal("Cerrar"),
             btn -> onClose()
         ).bounds(panelX + panelWidth - 82, bottomY, 70, 18).build();
         addRenderableWidget(closeButton);
@@ -381,8 +383,11 @@ public final class TeamOptimizerScreen extends Screen {
         String footer = "O = Cerrar  ·  ↑↓ = Navegar · Enter = Seleccionar · C = Copiar";
         font.drawInBatch(footer, 12, panelHeight - 18, 0xFF6B7A94, false, graphics.pose().last().pose(), graphics.bufferSource(), Font.DisplayMode.NORMAL, 0, 15728880);
 
-        super.render(graphics, logicalMouseX(mouseX), logicalMouseY(mouseY), delta);
         graphics.pose().popPose();
+
+        // CRITICAL: Draw widgets OUTSIDE the transformation
+        // Widgets already have absolute coordinates (panelX + ...), so they must NOT be translated again
+        super.render(graphics, mouseX, mouseY, delta);
     }
 
     private void renderTeamList(GuiGraphics graphics, int mouseX, int mouseY) {
@@ -431,7 +436,8 @@ public final class TeamOptimizerScreen extends Screen {
             int synergyScore = (int) Math.round(team.estimatedWinrate * 100);
             String wrText = synergyScore + "/100";
             int wrColor = synergyScore >= 70 ? 0xFF4ADE80 : synergyScore >= 55 ? 0xFFFBBF24 : 0xFF9AA4B8;
-            graphics.fill(listX + 4, cardY + 3, listX + 4 + font.width(wrText) + 8, cardY + 14, (wrColor & 0x00FFFFFF) | 0x80000000);
+            int badgeW = font.width(wrText) + 8;
+            graphics.fill(listX + 4, cardY + 3, listX + 4 + badgeW, cardY + 14, (wrColor & 0x00FFFFFF) | 0x80000000);
             font.drawInBatch(wrText, listX + 8, cardY + 5, 0xFFFFFFFF, false, graphics.pose().last().pose(), graphics.bufferSource(), Font.DisplayMode.NORMAL, 0, 15728880);
 
             // Format badge
@@ -440,15 +446,17 @@ public final class TeamOptimizerScreen extends Screen {
             graphics.fill(listX + listWidth - 40, cardY + 3, listX + listWidth - 4, cardY + 14, (fmtColor & 0x00FFFFFF) | 0x80000000);
             font.drawInBatch(fmtText, listX + listWidth - 38, cardY + 5, 0xFFFFFFFF, false, graphics.pose().last().pose(), graphics.bufferSource(), Font.DisplayMode.NORMAL, 0, 15728880);
 
-            // Team preview - first 3 Pokemon names
+            // Team preview - first 3 Pokemon names (DYNAMIC X based on badge width)
             String preview = team.members.stream()
                 .limit(3)
                 .map(m -> m.pokemon.name())
                 .collect(Collectors.joining(" · "));
-            font.drawInBatch(preview, 50, cardY + 3, 0xFFF5F5F7, false, graphics.pose().last().pose(), graphics.bufferSource(), Font.DisplayMode.NORMAL, 0, 15728880);
+            int textX = listX + 4 + badgeW + 6;
+            String fittedPreview = UI.fit(font, preview, listWidth - (textX - listX) - 46);
+            font.drawInBatch(fittedPreview, textX, cardY + 3, 0xFFF5F5F7, false, graphics.pose().last().pose(), graphics.bufferSource(), Font.DisplayMode.NORMAL, 0, 15728880);
 
             // Meta
-            font.drawInBatch("Meta: " + team.meta.getLabel(), 50, cardY + 16, 0xFF9AA4B8, false, graphics.pose().last().pose(), graphics.bufferSource(), Font.DisplayMode.NORMAL, 0, 15728880);
+            font.drawInBatch("Meta: " + team.meta.getLabel(), textX, cardY + 16, 0xFF9AA4B8, false, graphics.pose().last().pose(), graphics.bufferSource(), Font.DisplayMode.NORMAL, 0, 15728880);
 
             // Handle selection
             if (hovered && !selected) {
@@ -482,7 +490,8 @@ public final class TeamOptimizerScreen extends Screen {
         int cw = w - 24;
 
         // Enable scissor for scrollable content
-        graphics.enableScissor(x + 1, y + 3, x + w - 1, y + h - 1);
+        // CRITICAL: enableScissor uses ABSOLUTE screen coordinates, not relative to pose().translate
+        graphics.enableScissor(panelX + x + 1, panelY + y + 3, panelX + x + w - 1, panelY + y + h - 1);
 
         graphics.pose().pushPose();
         graphics.pose().translate(0, -detailScroll, 0);
@@ -935,12 +944,15 @@ public final class TeamOptimizerScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        int logicalX = logicalMouseX(mouseX);
-        int logicalY = logicalMouseY(mouseY);
-
-        if (super.mouseClicked(logicalX, logicalY, button)) {
+        // CRITICAL: Pass REAL mouse coordinates to super for widgets
+        // Widgets have absolute coordinates (panelX + ...), so they need real mouse coords
+        if (super.mouseClicked(mouseX, mouseY, button)) {
             return true;
         }
+
+        // For team list, use logical coordinates (relative to panel)
+        int logicalX = logicalMouseX(mouseX);
+        int logicalY = logicalMouseY(mouseY);
 
         // Team list clicks
         if (logicalX >= listX && logicalX < listX + listWidth && logicalY >= listY) {
